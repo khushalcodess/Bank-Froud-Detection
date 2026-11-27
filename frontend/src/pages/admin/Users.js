@@ -92,22 +92,11 @@ const Users = () => {
 
   if (loading) {
     return (
-      <div
-        className="d-flex justify-content-center align-items-center"
-        style={{ height: "80vh" }}
-      >
-        <div className="text-center">
-          <div
-            className="spinner-border"
-            style={{
-              color: "#0F3D3E",
-              width: "50px",
-              height: "50px"
-            }}
-            role="status"
-          />
+      <div className="fg-dashboard-state">
+        <div>
+          <div className="fg-dashboard-loader"></div>
 
-          <p className="mt-3" style={{ color: "#0F3D3E" }}>
+          <p className="fg-users-loading-text">
             Loading Users...
           </p>
         </div>
@@ -117,11 +106,8 @@ const Users = () => {
 
   if (error) {
     return (
-      <div
-        className="d-flex justify-content-center align-items-center"
-        style={{ height: "80vh" }}
-      >
-        <div className="alert alert-danger">
+      <div className="fg-dashboard-state">
+        <div className="fg-dashboard-error">
           {error}
         </div>
       </div>
@@ -129,107 +115,85 @@ const Users = () => {
   }
 
   return (
-    <div
-      style={{
-        backgroundColor: "#f5f5f5",
-        minHeight: "100vh",
-        paddingBottom: "40px"
-      }}
-    >
+    <div className="fg-users">
 
-      {/* Header */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          padding: "20px 50px 10px"
-        }}
-      >
-        <h2 style={{ color: "#0F3D3E", margin: 0 }}>
-          Users
-        </h2>
+      {/* ================= HEADER ================= */}
 
-        <span
-          style={{
-            backgroundColor: "#e8f5f5",
-            color: "#0F3D3E",
-            padding: "4px 12px",
-            borderRadius: "10px",
-            fontSize: "13px"
-          }}
-        >
+      <div className="fg-users-header">
+        <div>
+          <h2 className="fg-users-title">
+            Users
+          </h2>
+
+          <p className="fg-users-subtitle">
+            Manage and monitor user accounts
+          </p>
+        </div>
+
+        <span className="fg-users-count">
           {filtered.length} of {users.length} users
         </span>
       </div>
 
-      {/* Stats Row */}
-      <div
-        style={{
-          display: "flex",
-          gap: "15px",
-          padding: "10px 50px 20px"
-        }}
-      >
-        <div
-          style={{
-            background: "white",
-            padding: "15px 25px",
-            borderRadius: "10px",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-            textAlign: "center",
-            flex: 1
-          }}
-        >
-          <p style={{ margin: 0, fontSize: "13px", color: "#888" }}>
-            Total Users
-          </p>
+      {/* ================= STATS ROW ================= */}
 
-          <h4 style={{ margin: "5px 0 0", color: "#0F3D3E" }}>
-            {users.length}
-          </h4>
+      <div className="fg-users-stats">
+
+        {/* Total Users */}
+        <div className="fg-users-stat">
+          <div className="fg-users-stat-icon fg-users-stat-icon-total">
+            👥
+          </div>
+
+          <div>
+            <p className="fg-users-stat-label">
+              Total Users
+            </p>
+
+            <h4 className="fg-users-stat-value">
+              {users.length}
+            </h4>
+          </div>
         </div>
 
-        <div
-          style={{
-            background: "white",
-            padding: "15px 25px",
-            borderRadius: "10px",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-            textAlign: "center",
-            flex: 1
-          }}
-        >
-          <p style={{ margin: 0, fontSize: "13px", color: "#888" }}>
-            Active
-          </p>
+        {/* Active */}
+        <div className="fg-users-stat">
+          <div className="fg-users-stat-icon fg-users-stat-icon-active">
+            ✅
+          </div>
 
-          <h4 style={{ margin: "5px 0 0", color: "#28a745" }}>
-            {users.filter(u => u.status === "active").length}
-          </h4>
+          <div>
+            <p className="fg-users-stat-label">
+              Active
+            </p>
+
+            <h4 className="fg-users-stat-value fg-users-stat-value-active">
+              {users.filter(u => u.status === "active").length}
+            </h4>
+          </div>
         </div>
 
-        <div
-          style={{
-            background: "white",
-            padding: "15px 25px",
-            borderRadius: "10px",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-            textAlign: "center",
-            flex: 1
-          }}
-        >
-          <p style={{ margin: 0, fontSize: "13px", color: "#888" }}>
-            Blocked
-          </p>
+        {/* Blocked */}
+        <div className="fg-users-stat">
+          <div className="fg-users-stat-icon fg-users-stat-icon-blocked">
+            🚫
+          </div>
 
-          <h4 style={{ margin: "5px 0 0", color: "#dc3545" }}>
-            {users.filter(u => u.status === "blocked").length}
-          </h4>
+          <div>
+            <p className="fg-users-stat-label">
+              Blocked
+            </p>
+
+            <h4 className="fg-users-stat-value fg-users-stat-value-blocked">
+              {users.filter(u => u.status === "blocked").length}
+            </h4>
+          </div>
         </div>
+
       </div>
 
-      {/* Filter + Search */}
+      {/* ================= FILTER + SEARCH ================= */}
+
       <UserFilter
         activeFilter={activeFilter}
         onFilter={handleFilter}
@@ -237,8 +201,9 @@ const Users = () => {
         onSearch={handleSearch}
       />
 
-      {/* Table */}
-      <div style={{ padding: "0 30px" }}>
+      {/* ================= TABLE ================= */}
+
+      <div className="fg-users-table">
         <UserTable
           users={filtered}
           onUpdate={handleUserUpdate}

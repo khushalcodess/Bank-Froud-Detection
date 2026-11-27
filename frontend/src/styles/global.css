@@ -229,3 +229,500 @@ ol {
     padding: var(--space-4);
   }
 }
+
+/* ============================================================
+   Admin Users page
+   Uses the variables from variables.css
+   Covers: Users page, UserFilter, UserTable
+   ============================================================ */
+
+/* =========================
+   Page
+========================= */
+
+.fg-users {
+  min-height: 100vh;
+  padding: var(--space-6);
+  background: var(--color-background);
+}
+
+/* =========================
+   Header
+========================= */
+
+.fg-users-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+
+  margin-bottom: var(--space-5);
+}
+
+.fg-users-title {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.fg-users-subtitle {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.fg-users-count {
+  padding: 6px 14px;
+
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+
+  border-radius: 999px;
+
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* =========================
+   Stat cards
+========================= */
+
+.fg-users-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+
+  margin-bottom: var(--space-6);
+}
+
+.fg-users-stat {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+
+  padding: var(--space-5);
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.fg-users-stat-icon {
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: var(--radius-md);
+  font-size: 20px;
+}
+
+.fg-users-stat-icon-total {
+  background: var(--color-primary-light);
+}
+
+.fg-users-stat-icon-active {
+  background: var(--color-success-light);
+}
+
+.fg-users-stat-icon-blocked {
+  background: var(--color-danger-light);
+}
+
+.fg-users-stat-label {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.fg-users-stat-value {
+  margin: 2px 0 0;
+  color: var(--color-primary);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+}
+
+.fg-users-stat-value-active {
+  color: var(--color-success);
+}
+
+.fg-users-stat-value-blocked {
+  color: var(--color-danger);
+}
+
+/* =========================
+   Loading text
+   (spinner and error reuse .fg-dashboard-* classes)
+========================= */
+
+.fg-users-loading-text {
+  margin: 0;
+  color: var(--color-primary);
+}
+
+/* =========================
+   Filter + Search (UserFilter)
+========================= */
+
+.fg-user-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+
+  margin-bottom: var(--space-4);
+}
+
+.fg-user-filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.fg-user-filter-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 8px 18px;
+
+  background: var(--color-surface);
+  color: var(--color-primary);
+
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.fg-user-filter-button:hover {
+  transform: translateY(-1px);
+}
+
+.fg-user-filter-button.active {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.fg-user-filter-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.fg-user-search {
+  flex: 0 1 320px;
+  min-width: 220px;
+}
+
+.fg-user-search-input {
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 9px 16px;
+
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  border: 1px solid var(--color-border-dark);
+  border-radius: 999px;
+
+  font-size: var(--font-size-sm);
+
+  outline: none;
+
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.fg-user-search-input::placeholder {
+  color: var(--color-text-light);
+}
+
+.fg-user-search-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(15, 61, 62, 0.12);
+}
+
+/* =========================
+   Table (UserTable)
+========================= */
+
+.fg-user-table-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.fg-user-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.fg-user-table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+}
+
+.fg-user-table thead th {
+  padding: 14px 16px;
+
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+
+  border-bottom: 1px solid var(--color-border);
+}
+
+.fg-user-table tbody td {
+  padding: 14px 16px;
+
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  vertical-align: middle;
+
+  border-bottom: 1px solid var(--color-border);
+}
+
+.fg-user-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.fg-user-table tbody tr:hover {
+  background: var(--color-background);
+}
+
+/* Blocked rows */
+
+.fg-user-row-blocked {
+  background: #fffafa;
+}
+
+.fg-user-row-blocked:hover {
+  background: var(--color-danger-light) !important;
+}
+
+/* Cells */
+
+.fg-user-table-index {
+  width: 48px;
+  color: var(--color-text-light);
+}
+
+.fg-user-table-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.fg-user-avatar {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--color-primary);
+  color: #ffffff;
+
+  border-radius: 50%;
+
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.fg-user-table-email {
+  color: var(--color-text-secondary);
+}
+
+.fg-user-account-badge {
+  display: inline-block;
+
+  padding: 4px 10px;
+
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+
+  border-radius: var(--radius-sm);
+
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.fg-user-table-balance {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fg-user-table-date {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* Status */
+
+.fg-user-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  padding: 4px 12px;
+
+  border-radius: 999px;
+
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.fg-user-status-active {
+  background: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.fg-user-status-blocked {
+  background: var(--color-danger-light);
+  color: var(--color-danger);
+}
+
+/* Action button */
+
+.fg-user-action-button {
+  min-width: 82px;
+  padding: 6px 16px;
+
+  background: transparent;
+
+  border: 1px solid transparent;
+  border-radius: 999px;
+
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.fg-user-action-button.block {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.fg-user-action-button.block:not(:disabled):hover {
+  background: var(--color-danger);
+  color: #ffffff;
+}
+
+.fg-user-action-button.unblock {
+  color: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.fg-user-action-button.unblock:not(:disabled):hover {
+  background: var(--color-success);
+  color: #ffffff;
+}
+
+.fg-user-action-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Empty state */
+
+.fg-user-table-empty {
+  padding: var(--space-12) var(--space-4);
+  text-align: center;
+}
+
+.fg-user-table-empty-icon {
+  font-size: 40px;
+}
+
+.fg-user-table-empty-title {
+  margin: var(--space-3) 0 4px;
+  color: var(--color-primary);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.fg-user-table-empty-text {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* =========================
+   Tablet
+========================= */
+
+@media (max-width: 900px) {
+  .fg-users-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================
+   Mobile
+========================= */
+
+@media (max-width: 640px) {
+  .fg-users {
+    padding: var(--space-4);
+  }
+
+  .fg-users-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .fg-users-title {
+    font-size: 24px;
+  }
+
+  .fg-user-filter {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .fg-user-search {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+.fg-admin-sidebar {
+  padding: 20px 16px;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.18);
+}
