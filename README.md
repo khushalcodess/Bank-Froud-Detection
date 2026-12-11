@@ -25,16 +25,12 @@
 - [Features](#-features)
 - [How Risk Scoring Works](#-how-risk-scoring-works)
 - [Model Details](#-model-details)
-- [Test Credentials](#-test-credentials)
+- [Admin Test Credentials](#-admin-test-credentials)
 - [Sample Test Transactions](#-sample-test-transactions)
 - [Project Structure](#-project-structure)
 - [Local Setup](#-local-setup)
 - [Environment Variables](#-environment-variables)
 - [Core API Endpoints](#-core-api-endpoints)
-- [ML API Example](#-ml-api-example)
-- [Security Notes](#-security-notes)
-- [Limitations](#️-limitations)
-- [Future Improvements](#-future-improvements)
 - [Author](#-author)
 - [License](#-license)
 
@@ -52,9 +48,9 @@ Digital banking fraud is rising fast — fraudulent transfers, account takeovers
 
 | Layer | URL |
 |---|---|
-| Frontend (Vercel) | [https://bank-froud-30nz8nles-khushal-s-projects-cd4b8ce2.vercel.app/](https://bank-froud-30nz8nles-khushal-s-projects-cd4b8ce2.vercel.app/) |
+| Frontend (Vercel) | [https://bank-froud-detection-blue.vercel.app/](https://bank-froud-detection-blue.vercel.app) |
 | Backend API (Render) | [https://fraudguard-backend-9ss1.onrender.com](https://fraudguard-backend-9ss1.onrender.com) |
-| ML Service (Render) | Deployed separately as a Flask microservice (called internally by the backend) |
+| ML Service (Render) | Deployed separately as a Flask microservice |
 
 > ⚠️ Free-tier Render services spin down on inactivity — the first request after idle may take ~50 seconds to respond.
 
@@ -124,20 +120,15 @@ Node.js / Express Backend (Render)
 
 ## 🎯 How Risk Scoring Works
 
-Every transaction is sent to the ML service, which returns a **risk score from 0 to 100**. The backend maps that score to a status:
+Every transaction is sent to the ML service, which returns a **risk score from 0 to 100**. The score maps to a status:
 
-| Risk Score | Status | What the system does |
-|---|---|---|
-| 0 – 30 | ✅ **Safe** | Transaction is approved normally |
-| 31 – 70 | ⚡ **Suspicious** | Transaction is saved and an alert is created for admins |
-| 71 – 100 | 🚩 **Flagged** | Transaction is flagged as high risk and an alert is created for admins |
+| Risk Score | Status |
+|---|---|
+| < 31 | ✅ **Safe** |
+| 31 – 70 | ⚡ **Suspicious** |
+| ≥ 71 | 🚩 **Flagged** |
 
-**Signals used by the model** include:
-
-- Transaction amount compared with the user's average amount
-- Time of day (odd-hour activity)
-- Whether the receiver is new for this user
-- Transaction frequency in a short window
+Alerts are created automatically for `suspicious` and `flagged` transactions.
 
 ---
 
@@ -145,41 +136,64 @@ Every transaction is sent to the ML service, which returns a **risk score from 0
 
 | Item | Details |
 |---|---|
+| Dataset | Kaggle fraud dataset |
 | Algorithm | XGBoost classifier |
-| Preprocessing | `scaler.transform(features)` (scikit-learn scaler) |
-| Explainability | SHAP — top 3 contributing reasons returned with each prediction |
+| Training set | 40,000 samples |
+| Test set | 10,000 samples |
+| Explainability | SHAP — top 3 contributing reasons per prediction |
 | Model file | `fraud_model_v2.pkl` |
-| Output | `risk_score` (0–100), `status`, `reasons` |
 
-### Performance
+### Features (10)
 
-> Replace the `xx` values with the results from your training notebook.
+| Feature | Description |
+|---|---|
+| `amount` | Transaction amount |
+| `hour` | Hour of day of the transaction |
+| `day_of_week` | Day of the week |
+| `is_night` | Whether the transaction happened at night |
+| `is_weekend` | Whether the transaction happened on a weekend |
+| `freq_1hr` | Number of transactions in the last hour |
+| `freq_24hr` | Number of transactions in the last 24 hours |
+| `is_new_receiver` | Whether the receiver is new for the sender |
+| `amount_ratio` | Amount compared with the user's average |
+| `user_avg_amount` | User's average transaction amount |
+
+### Performance (test set, 10,000 samples)
 
 | Metric | Score |
 |---|---|
-| Precision | xx% |
-| Recall | xx% |
-| F1-score | xx% |
-| ROC-AUC | xx% |
+| ROC-AUC | **0.9158** |
+| Accuracy | 0.87 |
+
+| Class | Precision | Recall | F1-score | Support |
+|---|---|---|---|---|
+| Safe | 0.81 | 0.99 | 0.89 | 5,393 |
+| Fraud | 0.98 | 0.72 | 0.83 | 4,607 |
+| Macro avg | 0.89 | 0.86 | 0.86 | 10,000 |
+| Weighted avg | 0.89 | 0.87 | 0.86 | 10,000 |
+
+### Model Comparison (initial experiments)
+
+| Model | ROC-AUC |
+|---|---|
+| Logistic Regression | 0.9698 |
+| Random Forest | 0.9688 |
 
 ---
 
-## 🧪 Test Credentials
-
-Use these to try the app immediately without registering:
+## 🧪 Admin Test Credentials
 
 | Role | Email | Password |
 |---|---|---|
 | **Admin** | `admin@test.com` | `123456` |
-| **User** | `yourname@gmail.com` | `123456` |
 
-> Note: the admin account already exists in the database. The user account is a sample — register it once via `/Signup` (or use your own email) before logging in.
+> To try the user side, register your own account from the Signup page.
 
 ---
 
 ## 💳 Sample Test Transactions
 
-The ML model scores transactions using amount, time of day, receiver history, and frequency. Use these scenarios via **Send Money** to see each verdict in action:
+Use these scenarios via **Send Money** to see each verdict in action:
 
 | Scenario | Amount | Time | Receiver | Expected Result |
 |---|---|---|---|---|
@@ -195,7 +209,7 @@ The ML model scores transactions using amount, time of day, receiver history, an
 ## 📁 Project Structure
 
 ```
-fraudguard/
+Bank-Froud-Detection/
 ├── backend/          # Express API, JWT auth, Mongoose models
 ├── frontend/         # React app (user + admin dashboards)
 ├── ml-model/         # Flask service + XGBoost model
@@ -207,21 +221,18 @@ fraudguard/
 
 ## 🚀 Local Setup
 
-**Prerequisites:** Node.js 18+, Python 3.11, and a MongoDB Atlas connection string.
-
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
+git clone https://github.com/khushalcodess/Bank-Froud-Detection.git
+cd Bank-Froud-Detection
 ```
 
-### 2. ML Service (start this first)
+### 2. ML Service
 ```bash
 cd ml-model
 pip install -r requirements.txt
 python app.py
 ```
-Runs on `http://127.0.0.1:5000` by default.
 
 ### 3. Backend
 ```bash
@@ -230,7 +241,6 @@ npm install
 # create a .env file — see Environment Variables below
 npm run dev
 ```
-Runs on `http://localhost:3001`.
 
 ### 4. Frontend
 ```bash
@@ -238,14 +248,13 @@ cd frontend
 npm install
 npm start
 ```
-Runs on `http://localhost:3000`.
 
 ---
 
 ## 🔑 Environment Variables
 
 **backend/.env**
-```env
+```
 PORT=3001
 MONGODB_URI=your_mongodb_atlas_connection_string
 JWT_SECRET=your_jwt_secret
@@ -253,11 +262,9 @@ ML_API_URL=http://127.0.0.1:5000
 ```
 
 **frontend/.env**
-```env
+```
 REACT_APP_API_URL=http://localhost:3001/api
 ```
-
-> Never commit `.env` files. Make sure `.env` is listed in your `.gitignore`.
 
 ---
 
@@ -275,71 +282,13 @@ REACT_APP_API_URL=http://localhost:3001/api
 | GET | `/api/admin/alerts` | *(admin)* Fraud alerts feed |
 | GET | `/api/admin/users` | *(admin)* All registered users |
 
-Protected routes require the header `Authorization: Bearer <token>`.
-
----
-
-## 🤖 ML API Example
-
-**Request** — `POST /predict`
-```json
-{
-  "amount": 50000,
-  "hour": 2,
-  "is_new_receiver": 1,
-  "user_avg_amount": 800,
-  "txn_count_1h": 4
-}
-```
-
-**Response**
-```json
-{
-  "risk_score": 87,
-  "status": "flagged",
-  "reasons": [
-    "Amount far above your average",
-    "Unusual hour",
-    "New receiver"
-  ]
-}
-```
-
-> Field names are illustrative — adjust them to match your actual `app.py`.
-
----
-
-## 🔒 Security Notes
-
-- Passwords are hashed with **bcrypt** before being stored
-- Authentication uses **JWT**, with role checks on admin routes
-- Secrets live in `.env` files and are never committed
-- Blocked users are prevented from using their accounts
-
----
-
-## ⚠️ Limitations
-
-- Built for educational/demo purposes, not production banking use
-- The model is trained on behavior patterns and is not validated against real bank data
-- Free-tier hosting means cold starts on the first request
-
----
-
-## 🔮 Future Improvements
-
-- Email/SMS alerts for flagged transactions
-- Scheduled model retraining pipeline
-- Docker + docker-compose setup and CI/CD
-- Two-factor authentication
-- Rate limiting and stricter input validation
-
 ---
 
 ## 👤 Author
 
-**Khushal**
-[GitHub](https://github.com/your-username) · [LinkedIn](https://linkedin.com/in/your-profile) · your-email@example.com
+**Khushal Patil**
+
+[GitHub](https://github.com/khushalcodess) · [LinkedIn](https://www.linkedin.com/in/khushalcodess/) · khushalpatil3055@gmail.com
 
 ---
 
