@@ -15,6 +15,31 @@
 
 ---
 
+## 📑 Table of Contents
+
+- [Problem Statement](#-problem-statement)
+- [Live Demo](#-live-demo)
+- [Screenshots](#-screenshots)
+- [Project Architecture](#️-project-architecture)
+- [Tech Stack](#️-tech-stack)
+- [Features](#-features)
+- [How Risk Scoring Works](#-how-risk-scoring-works)
+- [Model Details](#-model-details)
+- [Test Credentials](#-test-credentials)
+- [Sample Test Transactions](#-sample-test-transactions)
+- [Project Structure](#-project-structure)
+- [Local Setup](#-local-setup)
+- [Environment Variables](#-environment-variables)
+- [Core API Endpoints](#-core-api-endpoints)
+- [ML API Example](#-ml-api-example)
+- [Security Notes](#-security-notes)
+- [Limitations](#️-limitations)
+- [Future Improvements](#-future-improvements)
+- [Author](#-author)
+- [License](#-license)
+
+---
+
 ## 🚨 Problem Statement
 
 Digital banking fraud is rising fast — fraudulent transfers, account takeovers, and money-mule networks cost users and banks billions every year, and most fraud detection happens *after* the money is already gone.
@@ -27,11 +52,11 @@ Digital banking fraud is rising fast — fraudulent transfers, account takeovers
 
 | Layer | URL |
 |---|---|
-| Frontend (Vercel) | `https://bank-froud-30nz8nles-khushal-s-projects-cd4b8ce2.vercel.app/` |
-| Backend API (Render) | `https://fraudguard-backend-9ss1.onrender.com` |
-| ML Service (Render) | *deployed separately as a Flask microservice* |
+| Frontend (Vercel) | [https://bank-froud-30nz8nles-khushal-s-projects-cd4b8ce2.vercel.app/](https://bank-froud-30nz8nles-khushal-s-projects-cd4b8ce2.vercel.app/) |
+| Backend API (Render) | [https://fraudguard-backend-9ss1.onrender.com](https://fraudguard-backend-9ss1.onrender.com) |
+| ML Service (Render) | Deployed separately as a Flask microservice (called internally by the backend) |
 
-> ⚠️ Free-tier Render services spin down on inactivity — first request after idle may take ~50s to respond.
+> ⚠️ Free-tier Render services spin down on inactivity — the first request after idle may take ~50 seconds to respond.
 
 ---
 
@@ -39,11 +64,11 @@ Digital banking fraud is rising fast — fraudulent transfers, account takeovers
 
 | Login | User Dashboard | Admin Dashboard |
 |---|---|---|
-| *add screenshot* | *add screenshot* | *add screenshot* |
+| ![Login](screenshots/login.png) | ![User Dashboard](screenshots/user-dashboard.png) | ![Admin Dashboard](screenshots/admin-dashboard.png) |
 
 | Send Money (Safe) | Send Money (Flagged) | Fraud Alerts |
 |---|---|---|
-| ✅ Transaction approved | 🚩 High risk — blocked/flagged | Live alert feed for admins |
+| ![Safe Transaction](screenshots/send-safe.png) | ![Flagged Transaction](screenshots/send-flagged.png) | ![Fraud Alerts](screenshots/alerts.png) |
 
 ---
 
@@ -97,6 +122,48 @@ Node.js / Express Backend (Render)
 
 ---
 
+## 🎯 How Risk Scoring Works
+
+Every transaction is sent to the ML service, which returns a **risk score from 0 to 100**. The backend maps that score to a status:
+
+| Risk Score | Status | What the system does |
+|---|---|---|
+| 0 – 30 | ✅ **Safe** | Transaction is approved normally |
+| 31 – 70 | ⚡ **Suspicious** | Transaction is saved and an alert is created for admins |
+| 71 – 100 | 🚩 **Flagged** | Transaction is flagged as high risk and an alert is created for admins |
+
+**Signals used by the model** include:
+
+- Transaction amount compared with the user's average amount
+- Time of day (odd-hour activity)
+- Whether the receiver is new for this user
+- Transaction frequency in a short window
+
+---
+
+## 🧠 Model Details
+
+| Item | Details |
+|---|---|
+| Algorithm | XGBoost classifier |
+| Preprocessing | `scaler.transform(features)` (scikit-learn scaler) |
+| Explainability | SHAP — top 3 contributing reasons returned with each prediction |
+| Model file | `fraud_model_v2.pkl` |
+| Output | `risk_score` (0–100), `status`, `reasons` |
+
+### Performance
+
+> Replace the `xx` values with the results from your training notebook.
+
+| Metric | Score |
+|---|---|
+| Precision | xx% |
+| Recall | xx% |
+| F1-score | xx% |
+| ROC-AUC | xx% |
+
+---
+
 ## 🧪 Test Credentials
 
 Use these to try the app immediately without registering:
@@ -106,7 +173,7 @@ Use these to try the app immediately without registering:
 | **Admin** | `admin@test.com` | `123456` |
 | **User** | `yourname@gmail.com` | `123456` |
 
-> Note: the admin account already exists in the database. The user account is a sample — register it once via `/Signup` (or swap in your own email) before logging in.
+> Note: the admin account already exists in the database. The user account is a sample — register it once via `/Signup` (or use your own email) before logging in.
 
 ---
 
@@ -121,40 +188,64 @@ The ML model scores transactions using amount, time of day, receiver history, an
 | High-value anomaly | ₹50,000+ (well above your average) | Any time | Brand-new receiver | 🚩 **Flagged** (risk score ≥ 71) |
 | Rapid-fire transfers | Multiple sends within the same hour | Any time | Any | ⚡/🚩 **Suspicious → Flagged** as frequency climbs |
 
-> Tip: since a fresh account starts with no transaction history, `user_avg_amount` defaults low — so the *very first* large transfer you send is the easiest way to trigger a **Flagged** result for demo purposes.
+> 💡 Tip: a fresh account starts with no transaction history, so `user_avg_amount` defaults low — the *very first* large transfer you send is the easiest way to trigger a **Flagged** result for demo purposes.
+
+---
+
+## 📁 Project Structure
+
+```
+fraudguard/
+├── backend/          # Express API, JWT auth, Mongoose models
+├── frontend/         # React app (user + admin dashboards)
+├── ml-model/         # Flask service + XGBoost model
+├── screenshots/      # Images used in this README
+└── README.md
+```
 
 ---
 
 ## 🚀 Local Setup
 
-### 1. Backend
+**Prerequisites:** Node.js 18+, Python 3.11, and a MongoDB Atlas connection string.
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/<your-username>/<your-repo>.git
+cd <your-repo>
+```
+
+### 2. ML Service (start this first)
+```bash
+cd ml-model
+pip install -r requirements.txt
+python app.py
+```
+Runs on `http://127.0.0.1:5000` by default.
+
+### 3. Backend
 ```bash
 cd backend
 npm install
 # create a .env file — see Environment Variables below
 npm run dev
 ```
+Runs on `http://localhost:3001`.
 
-### 2. Frontend
+### 4. Frontend
 ```bash
 cd frontend
 npm install
 npm start
 ```
-
-### 3. ML Service
-```bash
-cd ml-model
-pip install -r requirements.txt
-python app.py
-```
+Runs on `http://localhost:3000`.
 
 ---
 
 ## 🔑 Environment Variables
 
 **backend/.env**
-```
+```env
 PORT=3001
 MONGODB_URI=your_mongodb_atlas_connection_string
 JWT_SECRET=your_jwt_secret
@@ -162,9 +253,11 @@ ML_API_URL=http://127.0.0.1:5000
 ```
 
 **frontend/.env**
-```
+```env
 REACT_APP_API_URL=http://localhost:3001/api
 ```
+
+> Never commit `.env` files. Make sure `.env` is listed in your `.gitignore`.
 
 ---
 
@@ -181,6 +274,72 @@ REACT_APP_API_URL=http://localhost:3001/api
 | GET | `/api/admin/stats` | *(admin)* Dashboard statistics |
 | GET | `/api/admin/alerts` | *(admin)* Fraud alerts feed |
 | GET | `/api/admin/users` | *(admin)* All registered users |
+
+Protected routes require the header `Authorization: Bearer <token>`.
+
+---
+
+## 🤖 ML API Example
+
+**Request** — `POST /predict`
+```json
+{
+  "amount": 50000,
+  "hour": 2,
+  "is_new_receiver": 1,
+  "user_avg_amount": 800,
+  "txn_count_1h": 4
+}
+```
+
+**Response**
+```json
+{
+  "risk_score": 87,
+  "status": "flagged",
+  "reasons": [
+    "Amount far above your average",
+    "Unusual hour",
+    "New receiver"
+  ]
+}
+```
+
+> Field names are illustrative — adjust them to match your actual `app.py`.
+
+---
+
+## 🔒 Security Notes
+
+- Passwords are hashed with **bcrypt** before being stored
+- Authentication uses **JWT**, with role checks on admin routes
+- Secrets live in `.env` files and are never committed
+- Blocked users are prevented from using their accounts
+
+---
+
+## ⚠️ Limitations
+
+- Built for educational/demo purposes, not production banking use
+- The model is trained on behavior patterns and is not validated against real bank data
+- Free-tier hosting means cold starts on the first request
+
+---
+
+## 🔮 Future Improvements
+
+- Email/SMS alerts for flagged transactions
+- Scheduled model retraining pipeline
+- Docker + docker-compose setup and CI/CD
+- Two-factor authentication
+- Rate limiting and stricter input validation
+
+---
+
+## 👤 Author
+
+**Khushal**
+[GitHub](https://github.com/your-username) · [LinkedIn](https://linkedin.com/in/your-profile) · your-email@example.com
 
 ---
 
